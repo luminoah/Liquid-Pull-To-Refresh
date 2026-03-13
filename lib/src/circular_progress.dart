@@ -11,6 +11,8 @@ class CircularProgress extends StatefulWidget {
   final double progressCircleBorderWidth;
   final Color backgroundColor;
   final double startAngle;
+  final Widget? centerWidget;
+  final double rotationAngle;
 
   const CircularProgress({
     Key? key,
@@ -21,6 +23,8 @@ class CircularProgress extends StatefulWidget {
     required this.backgroundColor,
     required this.progressCircleOpacity,
     required this.startAngle,
+    this.centerWidget,
+    this.rotationAngle = 0.0,
   }) : super(key: key);
 
   @override
@@ -40,27 +44,32 @@ class _CircularProgressState extends State<CircularProgress> {
         children: <Widget>[
           Opacity(
             opacity: widget.progressCircleOpacity,
-            child: Container(
-              height: widget.progressCircleRadius * 2,
-              width: widget.progressCircleRadius * 2,
-              child: CustomPaint(
-                painter: RingPainter(
-                  startAngle: widget.startAngle,
-                  paintWidth: widget.progressCircleBorderWidth,
-                  progressPercent: widget.progressPercent,
-                  trackColor: widget.backgroundColor,
+            child: Transform.rotate(
+              angle: widget.rotationAngle,
+              child: Container(
+                height: widget.progressCircleRadius * 2,
+                width: widget.progressCircleRadius * 2,
+                child: CustomPaint(
+                  painter: RingPainter(
+                    startAngle: widget.startAngle,
+                    paintWidth: widget.progressCircleBorderWidth,
+                    progressPercent: widget.progressPercent,
+                    trackColor: widget.backgroundColor,
+                  ),
                 ),
               ),
             ),
           ),
           Align(
             alignment: Alignment.center,
-            child: Container(
+            child: SizedBox(
               width: widget.innerCircleRadius * 2,
               height: widget.innerCircleRadius * 2,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.backgroundColor,
+              child: ClipOval(
+                child: widget.centerWidget ??
+                    ColoredBox(
+                      color: widget.backgroundColor,
+                    ),
               ),
             ),
           )

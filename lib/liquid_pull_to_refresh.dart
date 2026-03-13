@@ -55,6 +55,7 @@ class LiquidPullToRefresh extends StatefulWidget {
     this.springAnimationDurationInMilliseconds = 1000,
     this.borderWidth = 2.0,
     this.showChildOpacityTransition = true,
+    this.centerWidget,
   })  : assert(animSpeedFactor >= 1.0),
         super(key: key);
 
@@ -65,6 +66,11 @@ class LiquidPullToRefresh extends StatefulWidget {
   ///
   /// Typically a [ListView] or [CustomScrollView].
   final Widget child;
+
+  /// Widget rendered in the center of the progress ring.
+  ///
+  /// When null, a solid circle using [backgroundColor] is shown.
+  final Widget? centerWidget;
 
   /// The distance from the child's top or bottom edge to where the box
   /// will settle after the spring effect.
@@ -649,27 +655,24 @@ class LiquidPullToRefreshState extends State<LiquidPullToRefresh>
                       (0.36 * _indicatorTranslateWithPeakAnimation.value) -
                       (0.64 * _indicatorTranslateAnimation.value)),
                 ),
-                child: Transform(
-                  transform: Matrix4.identity()
-                    ..rotateZ(_progressingRotateAnimation.value * 5 * pi / 6),
-                  alignment: FractionalOffset.center,
-                  child: CircularProgress(
-                    backgroundColor: backgroundColor,
-                    progressCircleOpacity: _ringOpacityAnimation.value,
-                    innerCircleRadius: height *
-                        15 /
-                        100 * // 15.0
-                        ((_mode != _LiquidPullToRefreshMode.done)
-                            ? _indicatorRadiusWithPeakAnimation.value
-                            : _radiusAnimation.value),
-                    progressCircleBorderWidth: widget.borderWidth,
-                    //2.0
-                    progressCircleRadius: (_ringOpacityAnimation.value != 0.0)
-                        ? (height * 2 / 10) * _ringRadiusAnimation.value //20.0
-                        : 0.0,
-                    startAngle: _progressingStartAngleAnimation.value * pi,
-                    progressPercent: _progressingPercentAnimation.value,
-                  ),
+                child: CircularProgress(
+                  backgroundColor: backgroundColor,
+                  progressCircleOpacity: _ringOpacityAnimation.value,
+                  centerWidget: widget.centerWidget,
+                  rotationAngle: _progressingRotateAnimation.value * 5 * pi / 6,
+                  innerCircleRadius: height *
+                      15 /
+                      100 * // 15.0
+                      ((_mode != _LiquidPullToRefreshMode.done)
+                          ? _indicatorRadiusWithPeakAnimation.value
+                          : _radiusAnimation.value),
+                  progressCircleBorderWidth: widget.borderWidth,
+                  //2.0
+                  progressCircleRadius: (_ringOpacityAnimation.value != 0.0)
+                      ? (height * 2 / 10) * _ringRadiusAnimation.value //20.0
+                      : 0.0,
+                  startAngle: _progressingStartAngleAnimation.value * pi,
+                  progressPercent: _progressingPercentAnimation.value,
                 ),
               );
             },
